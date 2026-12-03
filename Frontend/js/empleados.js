@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const fmtFechaHora = (f) => f ? new Date(f).toLocaleString('es-CO', { timeZone: 'America/Bogota' }) : '';
     const fechaInput = (f) => f ? String(f).slice(0, 10) : '';
     const ETIQUETA_CONTRATO = Object.fromEntries(Contrato.TIPOS);
-    const ETIQUETA_ESTADO = { candidato: 'Candidato', activo: 'Activo', vacaciones: 'Vacaciones', suspendido: 'Suspendido', retirado: 'Retirado' };
+    const ETIQUETA_ESTADO = { activo: 'Activo', inactivo: 'Inactivo' };
 
     const atributosEmpleado = (e) => {
         const extra = [e.documentoIdentidad, e.correo, e.telefono, e.ciudad, e.direccion, e.contactoEmergencia].filter(Boolean).join(' ');
@@ -59,11 +59,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         { k: 'tipoContrato', l: 'Tipo de contrato', t: 'select', opciones: Contrato.TIPOS },
         { k: 'fechaFinContrato', l: 'Contrato hasta', t: 'date' },
         { k: 'salario', l: 'Salario', t: 'number' },
-        {
-            k: 'estado', l: 'Estado', t: 'select', opciones: [
-                ['candidato', 'Candidato'], ['activo', 'Activo'], ['vacaciones', 'Vacaciones'],
-                ['suspendido', 'Suspendido'], ['retirado', 'Retirado']]
-        },
+        { k: 'estado', l: 'Estado', t: 'select', opciones: [['activo', 'Activo'], ['inactivo', 'Inactivo']] },
         { k: 'telefono', l: 'Teléfono', t: 'text', personal: true },
         { k: 'direccion', l: 'Dirección de residencia', t: 'text', personal: true },
         { k: 'ciudad', l: 'Ciudad', t: 'text', personal: true },
@@ -108,7 +104,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </div>`).join('')
             : '<p style="color:#94a3b8; font-size:0.85rem;">No hay memorandos.</p>';
 
-       
+
         const botonMemo = (modo === 'admin' && String(emp.usuarioId) !== String(currentUserId))
             ? `<a href="/documentos?memorandoPara=${emp._id}" style="background:#8b5cf6; color:white; text-decoration:none; padding:8px 14px; border-radius:6px; font-size:0.85rem; font-weight:600;">+ Nuevo memorando</a>`
             : '';
@@ -125,7 +121,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                         ${CAMPOS.map(c => `
                             <div>
                                 <label ${c.k === 'fechaFinContrato' ? 'id="lbl_fechaFinContrato"' : ''} style="display:block; margin-bottom:5px; font-weight:500; color:#475569; font-size:0.85rem;">${c.l}</label>
-                                ${inputHtml(c, emp[c.k], !c.soloLectura && (modo === 'admin' || !!c.personal))}
+                                ${inputHtml(c, emp[c.k],
+            !c.soloLectura && (modo === 'admin' || !!c.personal) &&
+            !(c.k === 'estado' && String(emp.usuarioId) === String(currentUserId)))}
                             </div>`).join('')}
                     </div>
                     <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:15px;">
@@ -202,7 +200,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <td style="padding:12px 15px; color:#475569;">${esc(e.cargo || '—')}</td>
                     <td style="padding:12px 15px; color:#475569;">${esc(e.departamento || '—')}</td>
                     <td style="padding:12px 15px; color:#475569;">${esc(ETIQUETA_CONTRATO[e.tipoContrato] || '—')}</td>
-                    <td style="padding:12px 15px;"><span style="padding:4px 8px; background:#e0f2fe; color:#0369a1; border-radius:4px; font-size:0.8rem; font-weight:600;">${esc(e.estado)}</span></td>
+                    <td style="padding:12px 15px;"><span style="padding:4px 8px; border-radius:4px; font-size:0.8rem; font-weight:600; background:${e.estado === 'inactivo' ? '#fee2e2' : '#dcfce7'}; color:${e.estado === 'inactivo' ? '#991b1b' : '#166534'};">${esc(ETIQUETA_ESTADO[e.estado] || e.estado)}</span></td>
                     <td style="padding:12px 15px;"><button onclick="verExpediente('${esc(e._id)}')" style="background:#3b82f6; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer; font-size:0.8rem;">Ver expediente</button></td>
                 </tr>`).join('');
         } catch (err) {
@@ -226,26 +224,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (esAdmin) {
         $('vistaLista').style.display = 'block';
         Buscador.crear({
-    tbody: $('tablaEmpleadosBody'),
-    nombre: 'expedientes',
-    placeholder: 'Buscar por nombre, documento, correo, teléfono, ciudad, cargo o área…',
-    ordenOriginal: 'Nombre (A-Z)',
-    filtros: [
-        { clave: 'cargo', etiqueta: 'Cargo' },
-        { clave: 'depto', etiqueta: 'Área' },
-        { clave: 'contrato', etiqueta: 'Tipo de contrato', etiquetas: ETIQUETA_CONTRATO },
-        { clave: 'estado', etiqueta: 'Estado', etiquetas: ETIQUETA_ESTADO },
-        { clave: 'ciudad', etiqueta: 'Ciudad' }
-    ],
-    ventana: { clave: 'fin', etiqueta: 'Contrato termina', etiquetaPasada: 'Ya terminó', ignorar: (tr) => tr.dataset.estado === 'retirado' },
-    fecha: { clave: 'ingreso', etiqueta: 'Fecha de ingreso' },
-    orden: [
-        { valor: 'nombre-z', etiqueta: 'Nombre (Z-A)', clave: 'nombre', dir: -1 },
-        { valor: 'ingreso-nuevo', etiqueta: 'Ingresaron más recientemente', clave: 'ingreso', dir: -1 },
-        { valor: 'ingreso-viejo', etiqueta: 'Ingresaron hace más tiempo', clave: 'ingreso', dir: 1 },
-        { valor: 'fin', etiqueta: 'Contrato que termina primero', clave: 'fin', dir: 1 }
-    ]
-});
+            tbody: $('tablaEmpleadosBody'),
+            nombre: 'expedientes',
+            placeholder: 'Buscar por nombre, documento, correo, teléfono, ciudad, cargo o área…',
+            ordenOriginal: 'Nombre (A-Z)',
+            filtros: [
+                { clave: 'cargo', etiqueta: 'Cargo' },
+                { clave: 'depto', etiqueta: 'Área' },
+                { clave: 'contrato', etiqueta: 'Tipo de contrato', etiquetas: ETIQUETA_CONTRATO },
+                { clave: 'estado', etiqueta: 'Estado', etiquetas: ETIQUETA_ESTADO },
+                { clave: 'ciudad', etiqueta: 'Ciudad' }
+            ],
+            ventana: { clave: 'fin', etiqueta: 'Contrato termina', etiquetaPasada: 'Ya terminó', ignorar: (tr) => tr.dataset.estado === 'inactivo' },
+            fecha: { clave: 'ingreso', etiqueta: 'Fecha de ingreso' },
+            orden: [
+                { valor: 'nombre-z', etiqueta: 'Nombre (Z-A)', clave: 'nombre', dir: -1 },
+                { valor: 'ingreso-nuevo', etiqueta: 'Ingresaron más recientemente', clave: 'ingreso', dir: -1 },
+                { valor: 'ingreso-viejo', etiqueta: 'Ingresaron hace más tiempo', clave: 'ingreso', dir: 1 },
+                { valor: 'fin', etiqueta: 'Contrato que termina primero', clave: 'fin', dir: 1 }
+            ]
+        });
         await cargarLista();
     } else {
         const cargarMiExpediente = async () => {

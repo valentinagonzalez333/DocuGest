@@ -14,10 +14,10 @@
     };
     const cargoPorRol = (rol) => CARGO_POR_ROL[rol] || 'Usuario';
 
-  
+
     const hoyBogota = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Bogota' });
 
-    
+
     const enlazar = ({ tipo, estado, ingreso, fin, etiqueta, finOriginal = '' }) => {
         const actualizar = () => {
             const t = tipo.value;
@@ -45,10 +45,10 @@
             fin.style.background = habilitado ? '' : '#f1f5f9';
             if (!habilitado) fin.value = '';
 
-        
+
             let min = ingreso.value || '';
             if (t && t !== 'indefinido') {
-       
+
                 const vencidoSinCambio = finOriginal && finOriginal < hoy;
                 if (!vencidoSinCambio && hoy > min) min = hoy;
             }
@@ -79,8 +79,9 @@
         if (fin && tipo && tipo !== 'indefinido' && fin !== finOriginal && fin < hoy) {
             return 'La fecha "hasta" no puede ser anterior a hoy.';
         }
-        if (fin && tipo === 'indefinido' && estado !== 'retirado') {
-            return 'Un contrato indefinido solo tiene fecha de retiro cuando el empleado se retira.';
+        if (fin && tipo === 'indefinido' && this.estado !== 'inactivo' &&
+            (cambio('tipoContrato') || cambio('fechaFinContrato') || cambio('estado'))) {
+            this.invalidate('fechaFinContrato', 'Un contrato indefinido solo tiene fecha de retiro cuando el empleado está inactivo.');
         }
         return null;
     };

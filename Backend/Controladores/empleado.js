@@ -10,6 +10,7 @@ const CAMPOS_ADMIN = [
     ...CAMPOS_PERSONALES
 ];
 
+const ESTADOS_EMPLEADO = ['activo', 'inactivo'];
 const mismaEmpresa = (req, empresaId) =>
     req.usuario.rol === 'admin_plataforma' || String(req.usuario.empresaId) === String(empresaId);
 
@@ -49,7 +50,7 @@ const memorandosDe = async (emp) => {
 
     return memos.map(m => {
         const firma = (m.firmas || []).find(f => String(f.usuarioId) === String(emp.usuarioId));
-       return { ...m, firmado: !!firma, firmadoEl: firma ? firma.fecha : null, firmaTexto: firma ? firma.nombre : null };
+        return { ...m, firmado: !!firma, firmadoEl: firma ? firma.fecha : null, firmaTexto: firma ? firma.nombre : null };
     });
 };
 
@@ -140,8 +141,23 @@ const actualizarEmpleado = async (req, res) => {
         if (!empleado) return res.status(404).json({ mensaje: 'Expediente no encontrado.' });
         if (!mismaEmpresa(req, empleado.empresaId)) return res.status(403).json({ mensaje: 'No autorizado.' });
 
+        const cambiaEstado = req.body.estado !== undefined && req.body.estado !== empleado.estado;
+        if (cambiaEstado) {
+            if (!ESTADOS_EMPLEADO.includes(req.body.estado)) {
+                return res.status(400).json({ mensaje: 'Estado no válido.' });
+            }
+            if (empleado.usuarioId && String(empleado.usuarioId) === String(req.usuario._id)) {
+                return res.status(400).json({ mensaje: 'No puedes cambiar tu propio estado.' });
+            }
+        }
+
         aplicarCampos(empleado, req.body, CAMPOS_ADMIN);
         await empleado.save();
+
+
+        if (cambiaEstado && empleado.usuarioId) {
+            await Usuario.updateOne({ _id: empleado.usuarioId }, { estado: empleado.estado });
+        }
         res.status(200).json({ mensaje: 'Expediente actualizado.', empleado });
     } catch (error) {
         responderError(res, error, 'Error al actualizar el expediente.');

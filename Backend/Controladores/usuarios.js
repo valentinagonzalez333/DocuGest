@@ -123,13 +123,13 @@ const actualizarUsuarioCompleto = async (req, res) => {
         if (!exigirSesion(req, res)) return;
         const { id } = req.params;
         const { nombre, correo, rol, permisos, contrasenahash, estado } = req.body;
-if (estado !== undefined) {
-    if (!ESTADOS_USUARIO.includes(estado)) {
-        return res.status(400).json({ mensaje: 'Estado no válido.' });
-    }
-    usuario.estado = estado;
-}
-if (permisos) usuario.permisos = limpiarPermisos(permisos);
+        if (estado !== undefined) {
+            if (!ESTADOS_USUARIO.includes(estado)) {
+                return res.status(400).json({ mensaje: 'Estado no válido.' });
+            }
+            usuario.estado = estado;
+        }
+        if (permisos) usuario.permisos = limpiarPermisos(permisos);
 
         if (String(id) === String(req.usuario._id)) {
             return res.status(400).json({ mensaje: 'Por seguridad, no puedes modificar tu propia cuenta desde aquí.' });
@@ -167,7 +167,7 @@ if (permisos) usuario.permisos = limpiarPermisos(permisos);
         await usuario.save();
 
 
-        const cambiosExpediente = { cargo: Empleado.cargoPorRol(usuario.rol) };
+        const cambiosExpediente = { cargo: Empleado.cargoPorRol(usuario.rol), estado: usuario.estado };
         if (correoCambio) cambiosExpediente.correo = usuario.correo;
         await Empleado.updateOne({ usuarioId: usuario._id }, cambiosExpediente);
 
@@ -213,6 +213,7 @@ const crearUsuarioEmpresa = async (req, res) => {
         }
         const nuevoEmpleado = new Empleado({
             ...datos,
+            estado: 'activo',
             nombres: datos.nombres || nombre,
             cargo: Empleado.cargoPorRol(rol || 'usuario_personalizado'),
             empresaId,
