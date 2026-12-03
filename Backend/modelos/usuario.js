@@ -9,7 +9,7 @@ const UsuarioSchema = new mongoose.Schema({
     rol: { type: String, enum: ['admin_plataforma', 'admin_empresa', 'usuario_personalizado'], required: true },
     estado: { type: String, enum: ['activo', 'inactivo'], default: 'activo' },
         permisos: {
-        documentos: [{ type: String, enum: ['leer', 'crear', 'editar', 'archivar', 'anular', 'descargar'] }],
+        documentos: [{ type: String, enum: ['leer', 'crear', 'editar'] }],
         compromisos: [{ type: String, enum: ['leer', 'crear', 'editar'] }]
     },
     cambiarPassword: { type: Boolean, default: true }

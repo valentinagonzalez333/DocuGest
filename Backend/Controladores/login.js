@@ -17,20 +17,23 @@ const login = async (req, res) => {
             return res.status(400).json({ mensaje: 'Correo o contraseña incorrectos.' });
         }
 
-        if (usuario.estado !== 'activo') {
-            return res.status(403).json({ mensaje: 'El usuario se encuentra inactivo.' });
-        }
-
         const esPassword = await bcrypt.compare(contrasenahash, usuario.contrasenahash);
         if (!esPassword) {
             return res.status(400).json({ mensaje: 'Correo o contraseña incorrectos.' });
+        }
+
+        if (usuario.estado !== 'activo') {
+            return res.status(403).json({
+                mensaje: 'Cuenta inactiva. Contacta a un administrador de tu empresa.',
+                codigo: 'CUENTA_INACTIVA'
+            });
         }
 
         const Empresa = require('../modelos/empresa');
         const empresa = await Empresa.findById(usuario.empresaId);
         const nombreEmpresa = empresa ? empresa.nombre : 'Mi Empresa';
 
-        
+
         const token = jwt.sign({ sub: String(usuario._id) }, process.env.JWT_SECRET, { expiresIn: DURACION_SESION });
 
         res.status(200).json({

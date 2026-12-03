@@ -101,12 +101,13 @@
                                 <th style="padding: 12px 15px;">Nombre</th>
                                 <th style="padding: 12px 15px;">Correo Electrónico</th>
                                 <th style="padding: 12px 15px;">Rol Actual / Permisos</th>
+                                <th style="padding: 12px 15px;">Estado</th>
                                 <th style="padding: 12px 15px;">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="tablaUsuariosBody">
                             <tr>
-                                <td colspan="4" style="padding: 30px; text-align: center; color: #64748b;">Cargando
+                                <td colspan="5" style="padding: 30px; text-align: center; color: #64748b;">Cargando
                                     usuarios...</td>
                             </tr>
                         </tbody>
@@ -154,16 +155,21 @@
                                 </div>
                             </div>
 
+                            <div id="bloqueEstado" style="display: none;">
+                                <label class="etiqueta">Estado de la cuenta:</label>
+                                <select id="estadoUsuario" class="campo">
+                                    <option value="activo">Activo</option>
+                                    <option value="inactivo">Inactivo</option>
+                                </select>
+
+                            </div>
                             <div
                                 style="background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                                <label class="titulo-permisos">Permisos en Módulo de Documentos:</label>
                                 <div style="display: flex; gap: 15px; flex-wrap: wrap;">
                                     <label><input type="checkbox" name="permisoDoc" value="leer"> Leer</label>
                                     <label><input type="checkbox" name="permisoDoc" value="crear"> Crear</label>
                                     <label><input type="checkbox" name="permisoDoc" value="editar"> Editar</label>
-                                    <label><input type="checkbox" name="permisoDoc" value="archivar"> Archivar</label>
-                                    <label><input type="checkbox" name="permisoDoc" value="anular"> Anular</label>
-                                    <label><input type="checkbox" name="permisoDoc" value="descargar">
-                                        Descargar</label>
                                 </div>
 
                                 <label class="titulo-permisos" style="margin-top: 12px;">Permisos en Módulo de
@@ -173,7 +179,6 @@
                                     <label><input type="checkbox" name="permisoComp" value="crear"> Crear</label>
                                     <label><input type="checkbox" name="permisoComp" value="editar"> Editar</label>
                                 </div>
-
                             </div>
                         </div>
 
@@ -194,7 +199,7 @@
                                     <input id="exp_documentoIdentidad" class="campo">
                                 </div>
                                 <div>
-                                    <label class="etiqueta">Cargo (según el rol)</label>
+                                    <label class="etiqueta">Cargo</label>
                                     <input id="exp_cargo" class="campo" readonly
                                         style="background: #f1f5f9; color: #64748b; cursor: not-allowed;">
                                 </div>

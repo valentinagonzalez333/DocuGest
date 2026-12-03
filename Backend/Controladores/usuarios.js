@@ -5,6 +5,23 @@ const bcrypt = require('bcryptjs');
 
 
 const ROLES_EMPRESA = ['admin_empresa', 'usuario_personalizado'];
+const ESTADOS_USUARIO = ['activo', 'inactivo'];
+
+const PERMISOS_VALIDOS = {
+    documentos: ['leer', 'crear', 'editar'],
+    compromisos: ['leer', 'crear', 'editar']
+};
+
+const limpiarPermisos = (p) => {
+    const salida = {};
+    for (const modulo of Object.keys(PERMISOS_VALIDOS)) {
+        const lista = Array.isArray(p?.[modulo]) ? p[modulo] : [];
+        salida[modulo] = [...new Set(
+            lista.map(x => String(x).toLowerCase()).filter(x => PERMISOS_VALIDOS[modulo].includes(x))
+        )];
+    }
+    return salida;
+};
 
 const CAMPOS_EXPEDIENTE = [
     'nombres', 'apellidos', 'documentoIdentidad', 'departamento', 'fechaIngreso',
@@ -90,7 +107,7 @@ const actualizarRolUsuario = async (req, res) => {
             if (!ROLES_EMPRESA.includes(rol)) return res.status(400).json({ mensaje: 'Rol no válido.' });
             usuario.rol = rol;
         }
-        if (permisos) usuario.permisos = permisos;
+        if (permisos) usuario.permisos = limpiarPermisos(permisos);
 
         await usuario.save();
         await Empleado.updateOne({ usuarioId: usuario._id }, { cargo: Empleado.cargoPorRol(usuario.rol) });
@@ -105,7 +122,14 @@ const actualizarUsuarioCompleto = async (req, res) => {
     try {
         if (!exigirSesion(req, res)) return;
         const { id } = req.params;
-        const { nombre, correo, rol, permisos, contrasenahash } = req.body;
+        const { nombre, correo, rol, permisos, contrasenahash, estado } = req.body;
+if (estado !== undefined) {
+    if (!ESTADOS_USUARIO.includes(estado)) {
+        return res.status(400).json({ mensaje: 'Estado no válido.' });
+    }
+    usuario.estado = estado;
+}
+if (permisos) usuario.permisos = limpiarPermisos(permisos);
 
         if (String(id) === String(req.usuario._id)) {
             return res.status(400).json({ mensaje: 'Por seguridad, no puedes modificar tu propia cuenta desde aquí.' });
@@ -206,7 +230,7 @@ const crearUsuarioEmpresa = async (req, res) => {
             correo: correoNorm,
             contrasenahash,
             rol: rol || 'usuario_personalizado',
-            permisos: permisos || { documentos: ['leer'], compromisos: ['leer'] },
+            permisos: permisos ? limpiarPermisos(permisos) : { documentos: ['leer'], compromisos: ['leer'] },
             cambiarPassword: true
         });
         await nuevoUsuario.save();

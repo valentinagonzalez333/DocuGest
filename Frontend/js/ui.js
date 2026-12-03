@@ -103,7 +103,7 @@
         setTimeout(cerrar, dur);
     };
 
- 
+
     window.alert = (mensaje) => toast(mensaje);
     window.toast = toast;
 
@@ -216,13 +216,22 @@
                     init = { ...init, headers };
                 }
             }
-        } catch (e) {  }
+        } catch (e) { }
 
         const res = await fetchOriginal(input, init);
 
-        if (res.status === 401 && esApiPrivada) {
-            localStorage.removeItem('usuario');
-            window.location.href = '/';
+        if (esApiPrivada) {
+            if (res.status === 401) {
+                localStorage.removeItem('usuario');
+                window.location.href = '/';
+            } else if (res.status === 403) {
+                const datos = await res.clone().json().catch(() => null);
+                if (datos && datos.codigo === 'CUENTA_INACTIVA') {
+                    localStorage.removeItem('usuario');
+                    sessionStorage.setItem('cuentaInactiva', '1');
+                    window.location.href = '/';
+                }
+            }
         }
         return res;
     };

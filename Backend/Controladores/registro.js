@@ -43,8 +43,7 @@ const registrar = async (req, res) => {
             rol: 'admin_empresa',  
             estado: 'activo',
             permisos: {
-                documentos: ['leer', 'crear', 'editar', 'archivar', 'anular', 'descargar'],
-                laboral: ['gestionar_expedientes', 'solo_lectura']
+                documentos: ['leer', 'crear', 'editar']
             },
             cambiarPassword: false
         });

@@ -17,6 +17,7 @@ const CAMPOS_EXPEDIENTE = [
 window.setPasoUsuario = (n, edicion = false) => {
     pasoActual = n;
     $id('pasoUsuario').style.display = n === 1 ? 'flex' : 'none';
+    $id('bloqueEstado').style.display = (n === 1 && edicion) ? 'block' : 'none';
     $id('pasoExpediente').style.display = n === 2 ? 'block' : 'none';
     $id('btnAtras').style.display = n === 2 ? 'inline-block' : 'none';
     $id('btnSiguiente').style.display = (n === 1 && !edicion) ? 'inline-block' : 'none';
@@ -151,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const esAdminU = u.rol === 'admin_empresa';
                     const attrs = `data-rol="${esc(u.rol)}" data-estado="${esc(u.estado || 'activo')}" data-pass="${u.cambiarPassword ? 'pendiente' : 'ok'}" ` +
-                        `data-pdoc="${esAdminU ? 'leer|crear|editar|archivar|anular|descargar' : esc((u.permisos?.documentos || []).join('|'))}" ` +
+                        `data-pdoc="${esAdminU ? 'leer|crear|editar' : esc((u.permisos?.documentos || []).join('|'))}" ` +
                         `data-pcomp="${esAdminU ? 'leer|crear|editar' : esc((u.permisos?.compromisos || []).join('|'))}" ` +
                         `data-nombre="${esc(u.nombre)}" data-correo="${esc(u.correo)}"`;
 
@@ -167,6 +168,13 @@ document.addEventListener('DOMContentLoaded', () => {
                                 </span>
                             </td>
                             <td style="padding: 12px 15px;">
+    <span style="padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600;
+        background: ${u.estado === 'inactivo' ? '#fee2e2' : '#dcfce7'};
+        color: ${u.estado === 'inactivo' ? '#991b1b' : '#166534'};">
+        ${u.estado === 'inactivo' ? 'Inactivo' : 'Activo'}
+    </span>
+</td>
+                            <td style="padding: 12px 15px;">
                                 ${!esMiCuenta
                             ? `<button type="button" onclick="prepararEdicion('${esc(u._id)}')" style="background: #f59e0b; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: 600;">Editar</button>`
                             : '<span style="color: #94a3b8; font-size: 0.85rem; font-style: italic; font-weight: 600;">Bloqueado</span>'}
@@ -174,31 +182,31 @@ document.addEventListener('DOMContentLoaded', () => {
                         </tr>`;
                 }).join('');
             } else {
-                tbody.innerHTML = `<tr><td colspan="4" style="padding: 30px; text-align: center; color: #64748b;">No hay usuarios registrados en la empresa.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" style="padding: 30px; text-align: center; color: #64748b;">No hay usuarios registrados en la empresa.</td></tr>`;
             }
         } catch (error) {
             console.error('Error al cargar usuarios:', error);
-            tbody.innerHTML = `<tr><td colspan="4" style="padding: 30px; text-align: center; color: #ef4444;">Error al cargar los usuarios.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="padding: 30px; text-align: center; color: #ef4444;">Error al cargar los usuarios.</td></tr>`;
         }
     };
 
     Buscador.crear({
-    tbody,
-    nombre: 'usuarios',
-    placeholder: 'Buscar por nombre, correo o permiso…',
-    ordenOriginal: 'Más recientes primero',
-    filtros: [
-        { clave: 'rol', etiqueta: 'Rol', fijas: [['admin_empresa', 'Administrador'], ['usuario_personalizado', 'Personalizado']] },
-        { clave: 'pdoc', etiqueta: 'Permiso en documentos', multi: true, fijas: [['leer', 'Puede leer'], ['crear', 'Puede crear'], ['editar', 'Puede editar'], ['archivar', 'Puede archivar'], ['anular', 'Puede anular'], ['descargar', 'Puede descargar']] },
-        { clave: 'pcomp', etiqueta: 'Permiso en compromisos', multi: true, fijas: [['leer', 'Puede leer'], ['crear', 'Puede crear'], ['editar', 'Puede editar']] },
-        { clave: 'pass', etiqueta: 'Contraseña inicial', fijas: [['pendiente', 'Aún debe cambiarla'], ['ok', 'Ya la cambió']] },
-        { clave: 'estado', etiqueta: 'Estado', etiquetas: { activo: 'Activo', inactivo: 'Inactivo' } }
-    ],
-    orden: [
-        { valor: 'nombre', etiqueta: 'Nombre (A-Z)', clave: 'nombre', dir: 1 },
-        { valor: 'correo', etiqueta: 'Correo (A-Z)', clave: 'correo', dir: 1 }
-    ]
-});
+        tbody,
+        nombre: 'usuarios',
+        placeholder: 'Buscar por nombre, correo o permiso…',
+        ordenOriginal: 'Más recientes primero',
+        filtros: [
+            { clave: 'rol', etiqueta: 'Rol', fijas: [['admin_empresa', 'Administrador'], ['usuario_personalizado', 'Personalizado']] },
+            { clave: 'pdoc', etiqueta: 'Permiso en documentos', multi: true, fijas: [['leer', 'Puede leer'], ['crear', 'Puede crear'], ['editar', 'Puede editar']] },
+            { clave: 'pcomp', etiqueta: 'Permiso en compromisos', multi: true, fijas: [['leer', 'Puede leer'], ['crear', 'Puede crear'], ['editar', 'Puede editar']] },
+            { clave: 'pass', etiqueta: 'Contraseña inicial', fijas: [['pendiente', 'Aún debe cambiarla'], ['ok', 'Ya la cambió']] },
+            { clave: 'estado', etiqueta: 'Estado', etiquetas: { activo: 'Activo', inactivo: 'Inactivo' } }
+        ],
+        orden: [
+            { valor: 'nombre', etiqueta: 'Nombre (A-Z)', clave: 'nombre', dir: 1 },
+            { valor: 'correo', etiqueta: 'Correo (A-Z)', clave: 'correo', dir: 1 }
+        ]
+    });
 
     cargarUsuarios();
 
@@ -231,6 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             adminIdActual: currentUserId
         };
+        if (userId) payload.estado = $id('estadoUsuario').value;
 
         if (!userId) {
             const pass = $id('passwordNuevo').value;
@@ -311,7 +320,7 @@ window.prepararEdicion = (userId) => {
     };
     marcar('permisoDoc', u.permisos?.documentos || []);
     marcar('permisoComp', u.permisos?.compromisos || []);
-
+    $id('estadoUsuario').value = u.estado || 'activo';
     window.setPasoUsuario(1, true);
 
     const modal = $id('modalUsuarioContainer');
