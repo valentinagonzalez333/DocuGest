@@ -123,13 +123,6 @@ const actualizarUsuarioCompleto = async (req, res) => {
         if (!exigirSesion(req, res)) return;
         const { id } = req.params;
         const { nombre, correo, rol, permisos, contrasenahash, estado } = req.body;
-        if (estado !== undefined) {
-            if (!ESTADOS_USUARIO.includes(estado)) {
-                return res.status(400).json({ mensaje: 'Estado no válido.' });
-            }
-            usuario.estado = estado;
-        }
-        if (permisos) usuario.permisos = limpiarPermisos(permisos);
 
         if (String(id) === String(req.usuario._id)) {
             return res.status(400).json({ mensaje: 'Por seguridad, no puedes modificar tu propia cuenta desde aquí.' });
@@ -138,6 +131,13 @@ const actualizarUsuarioCompleto = async (req, res) => {
         const usuario = await Usuario.findById(id);
         if (!usuario) return res.status(404).json({ mensaje: 'Usuario no encontrado.' });
         if (!mismaEmpresa(req, usuario.empresaId)) return res.status(403).json({ mensaje: 'No autorizado.' });
+
+        if (estado !== undefined) {
+            if (!ESTADOS_USUARIO.includes(estado)) {
+                return res.status(400).json({ mensaje: 'Estado no válido.' });
+            }
+            usuario.estado = estado;
+        }
 
         if (nombre) usuario.nombre = nombre;
 
@@ -156,7 +156,9 @@ const actualizarUsuarioCompleto = async (req, res) => {
             if (!ROLES_EMPRESA.includes(rol)) return res.status(400).json({ mensaje: 'Rol no válido.' });
             usuario.rol = rol;
         }
-        if (permisos) usuario.permisos = permisos;
+
+        if (permisos) usuario.permisos = limpiarPermisos(permisos);
+
         if (contrasenahash) {
             if (String(contrasenahash).length < 8) {
                 return res.status(400).json({ mensaje: 'La contraseña debe tener al menos 8 caracteres.' });
@@ -165,7 +167,6 @@ const actualizarUsuarioCompleto = async (req, res) => {
         }
 
         await usuario.save();
-
 
         const cambiosExpediente = { cargo: Empleado.cargoPorRol(usuario.rol), estado: usuario.estado };
         if (correoCambio) cambiosExpediente.correo = usuario.correo;
@@ -177,6 +178,7 @@ const actualizarUsuarioCompleto = async (req, res) => {
         res.status(500).json({ mensaje: 'Error interno al actualizar el usuario.' });
     }
 };
+
 
 const crearUsuarioEmpresa = async (req, res) => {
     try {

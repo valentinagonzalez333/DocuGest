@@ -621,26 +621,6 @@ div[style*="color: #0284c7"] { color: var(--navy) !important; }
 
 
 
-@media (max-width: 900px) {
-    .contenido { grid-template-columns: 1fr; }
-
-    .asid {
-        position: static;
-        height: auto;
-        border-right: 0;
-        border-bottom: 1px solid var(--line);
-    }
-
-    .top { position: static; padding: 18px 20px; }
-    .body-contenido { padding: 22px 20px 40px; }
-
-    [style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; scroll-behavior: auto !important; }
-}
-
 
 
 /* Panel de inicio: cards reales y actas próximas  */
@@ -934,7 +914,78 @@ mark.bq {
 .bf-rango { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .bf-rango input { min-width: 0; padding: 9px 8px; font-size: .85rem; }
 
-@media (max-width: 560px) {
+@media (max-width: 900px) {
+    .contenido { grid-template-columns: 1fr; }
+
+    .asid {
+        position: static;
+        height: auto;
+        padding: 16px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .docuGet .empresa { margin-bottom: 14px; }
+
+    /* menú en fila con scroll horizontal */
+    .menu {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 6px;
+        flex-grow: 0;
+    }
+    .menu-item, .menu-activo { white-space: nowrap; flex: none; padding: 9px 14px; }
+    .menu-activo::after { display: none; }
+
+    #seccionAdmin { display: contents; }
+    #seccionAdmin[style*="none"] { display: none; }
+    .menu-admi, .menu-label { display: none; }
+
+    .footer {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 12px;
+        padding-top: 12px;
+    }
+    .btn-logout { padding: 8px 14px !important; }
+
+    .top { position: static; padding: 16px 20px; gap: 12px; flex-wrap: wrap; }
+    .top h1 { font-size: 1.35rem; }
+    .body-contenido { padding: 20px 16px 36px; }
+
+    [style*="grid-template-columns: 1fr 1fr"],
+    .grid-2 { grid-template-columns: 1fr !important; }
+
+    /* tablas: scroll horizontal dentro de su tarjeta */
+    .body-contenido > div > table { min-width: 720px; }
+    #vistaLista { overflow-x: auto !important; }
+}
+
+@media (max-width: 600px) {
+    .top h1 { font-size: 1.2rem; }
+    .usuario span { font-size: .8rem; padding: 6px 10px; }
+
+    /* cabecera de sección con botón "+ Nuevo": apilar */
+    .body-contenido > div[style*="justify-content: space-between"] {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 12px;
+    }
+
+    /* botones del formulario a lo ancho */
+    form > div[style*="justify-content: flex-end"] { flex-wrap: wrap; }
+    form > div[style*="justify-content: flex-end"] button { flex: 1 1 120px; }
+
+    #modalUsuarioContainer,
+    [style*="2px solid #0ea5e9"] { padding: 18px !important; }
+
+    .ui-stack { top: 10px; right: 10px; width: calc(100vw - 20px); }
+    .ui-modal { padding: 20px; }
+
+    .buscador-caja { flex-basis: 100%; }
+    .buscador-cuenta { margin-left: 0; }
     .bf-fecha { grid-column: auto; }
-    .bf-rango { grid-template-columns: 1fr; }
 }
